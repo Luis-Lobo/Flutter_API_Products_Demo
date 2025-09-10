@@ -69,7 +69,7 @@ describe('Products API', () => {
   })
   .then((res) => {
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Must insert name.');
+    expect(res.body.error).toBe('Name and price are required');
   }));
 
   test('Should not insert a product with an already existing name', () => request(app).post('/apiDemo/products')

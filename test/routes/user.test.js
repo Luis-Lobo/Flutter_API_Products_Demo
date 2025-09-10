@@ -1,52 +1,87 @@
 const request = require('supertest');
+const jwt = require('jwt-simple');
+
 const app = require('../../src/app');
 
-describe('Users API', () => {
+const MAIN_ROUTE = '/apiDemo/users';
+const email = `${Date.now()}@mail.com`;
+let user;
 
-  test('GET /apiDemo/users - Should return all users', () => {
-    return request(app).get('/apiDemo/users')
-      .then((res) => {
-        expect(res.status).toBe(200);
-        expect(res.body.length).toBeGreaterThanOrEqual(0);
-      });
-  }); 
-
-  test('GET /apiDemo/users - Should insert user with success', () => {
-    return request(app).post('/apiDemo/users')
-      .send({ name: 'Walter Smith', email: 'wm@gmail.com', password: '123'})
-      .then((res) => {
-        expect(res.status).toBe(201);
-        expect(res.body.name).toBe('Walter Smith');
-        expect(res.body.email).toBe('wm@gmail.com');
-        expect(res.body.password).toBe('123');
-      });
-  }); 
-
-    /*test('GET /apiDemo/users - Should return all users', async () => {
-        const response = await request(app)
-          .get('/apiDemo/users')
-          .expect(200);
-    
-        expect(response.body.length).toBeGreaterThan(0);
-      }); */
-
-   /* test('POST /apiDemo/products - Should register a new user', async () => {
-        const newUser = {
-          name: 'John Doe',
-          email: 'johndoe@gmail.com',
-          password: '123',
-        };
-    
-        const response = await request(app)
-          .post('/apiDemo/users')
-          .send(newUser)
-          .expect(201);
-          expect({
-            ...response.body,
-            name:  response.body.name,
-            email: response.body.email
-          }).toMatchObject(newUser);
-      }); */
-    
+beforeAll(async () => {
+  const res = await app.services.userService.createUser({ name: 'User Account', email: `${Date.now()}@mail.com`, password: '123456' });
+  user = { ...res[0] };
+  user.token = jwt.encode(user, 'Segredo!');
 });
 
+test('Should return all users.', () => {
+  return request(app).get(MAIN_ROUTE)
+    .set('authorization', `bearer ${user.token}`)
+    .then((res) => {
+      expect(res.status).toBe(200);
+      expect(res.body.length).toBeGreaterThan(0);
+    });
+});
+
+test('Should insert user with success.', () => {
+  return request(app).post(MAIN_ROUTE)
+    .send({ name: 'Walter Mitty', email, password: '123456' })
+    .set('authorization', `bearer ${user.token}`)
+    .then((res) => {
+      expect(res.status).toBe(201);
+      expect(res.body.name).toBe('Walter Mitty');
+      expect(res.body.email).toBe(email);
+      expect(res.body).not.toHaveProperty('password');
+    });
+});
+
+test('Must store encrypted password.', async () => {
+  const res = await request(app).post(MAIN_ROUTE)
+    .send({ name: 'Walter Mitty', email: `${Date.now()}@mail.com`, password: '123456' })
+    .set('authorization', `bearer ${user.token}`);
+  expect(res.status).toBe(201);
+
+  const { id } = res.body;
+  const userDB = await app.services.userService.getUserById(id);
+  expect(userDB.password).not.toBeUndefined();
+  expect(userDB.password).not.toBe('123456');
+});
+
+test('You should not create a user without a name.', () => {
+  return request(app).post(MAIN_ROUTE)
+    .send({ email: 'walter@mail.com', password: '123456' })
+    .set('authorization', `bearer ${user.token}`)
+    .then((res) => {
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe('Name is a mandatory attribute.');
+    });
+});
+
+test('You should not create a user without an email.', async () => {
+  const result = await request(app).post(MAIN_ROUTE)
+    .send({ name: 'Walter Mitty', password: '123456' })
+    .set('authorization', `bearer ${user.token}`);
+  expect(result.status).toBe(400);
+  expect(result.body.error).toBe('Email is a mandatory attribute.');
+});
+
+test('You should not create a user without a password.', (done) => {
+  request(app).post(MAIN_ROUTE)
+    .send({ name: 'Walter Mitty',email: 'walter@mail.com' })
+    .set('authorization', `bearer ${user.token}`)
+    .then((res) => {
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe('Password is a mandatory attribute.');
+      done();
+    })
+    .catch(err => done.fail(err));
+});
+
+test('You should not create a user with existing email.', () => {
+  return request(app).post(MAIN_ROUTE)
+    .send({ name: 'Walter Mitty', email, password: '123456' })
+    .set('authorization', `bearer ${user.token}`)
+    .then((res) => {
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe('There is already a user with that email.');
+    });
+});

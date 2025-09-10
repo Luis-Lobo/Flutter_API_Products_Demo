@@ -30,22 +30,35 @@ module.exports = {
 
     async updateUser(req, res) {
         try {
-            const updateUser = await userService.updateUser(
+            const result = await userService.updateUser(
                 req.params.id,
                 req.body,
             );
-            res.json(updateUser);
+            res.json({
+            success: true,
+            message: result.message,
+            data: result.user
+        });
         } catch (error) {
-            res.status(400).json({ error: error.message });
+            res.status(400).json({ 
+            success: false,
+            error: error.message 
+        });
         }
     },
 
     async deleteUser(req, res) {
-        try {
-            await userService.deleteUser(req.params.id);
-            res.status(204).send();
-        } catch (error) {
-            res.status(400).json({ error: error.message });
-        }
-    },
+    try {
+        const result = await userService.deleteUser(req.params.id);
+        res.status(200).json({
+            success: true,
+            message: result.message
+        });
+    } catch (error) {
+        res.status(400).json({ 
+            success: false,
+            error: error.message 
+        });
+    }
+},
 };

@@ -2,30 +2,50 @@ const db = require('../config/database');
 
 module.exports = {
   async findAll() {
-    return db('products').select('*');
+    try {
+      return await db('products').select('*');
+    } catch (error) {
+      throw new Error(`Error finding products: ${error.message}`);
+    }
   },
 
   async findById(id) {
-    return db('products').where({ id }).first();
+    try {
+      return await db('products').where({ id }).first();
+    } catch (error) {
+      throw new Error(`Error finding product by ID: ${error.message}`);
+    }
   },
 
   async create(productData) {
-    return db('products')
-      .insert(productData)
-      .returning('*')
-      .then((rows) => rows[0]);
+    try {
+      const [product] = await db('products')
+        .insert(productData)
+        .returning('*');
+      return product;
+    } catch (error) {
+      throw new Error(`Error creating product: ${error.message}`);
+    }
   },
 
   async update(id, productData) {
-    productData.updated_at = db.fn.now();
-    return db('products')
-      .where({ id })
-      .update(productData)
-      .returning('*')
-      .then((rows) => rows[0]);
+    try {
+      productData.updated_at = db.fn.now();
+      const [product] = await db('products')
+        .where({ id })
+        .update(productData)
+        .returning('*');
+      return product;
+    } catch (error) {
+      throw new Error(`Error updating product: ${error.message}`);
+    }
   },
 
   async delete(id) {
-    return db('products').where({ id }).del();
+    try {
+      return await db('products').where({ id }).del();
+    } catch (error) {
+      throw new Error(`Error deleting product: ${error.message}`);
+    }
   },
 };

@@ -1,11 +1,16 @@
 module.exports = (app) => {
+  app.route('/auth/signin').post(app.routes.auth.signin);
+  app.route('/auth/signup').post(app.routes.userController.createUser);
+
   app.route('/products')
-    .get(app.routes.products.findAll)
-    .post(app.routes.products.create);
+    .all(app.config.passport.authenticate())
+    .get(app.routes.productController.listProducts)
+    .post(app.routes.productController.createProduct);
 
   app.route('/users')
-    .get(app.routes.users.findAll)
-    .post(app.routes.users.create)
-    .update(app.routes.users.update)
-    .delete(app.routes.users.delete);
+    .all(app.config.passport.authenticate())
+    .get(app.routes.userController.listUsers)
+    .post(app.routes.userController.createUser)
+    .put(app.routes.userController.updateUser)
+    .delete(app.routes.userController.deleteUser);
 };
