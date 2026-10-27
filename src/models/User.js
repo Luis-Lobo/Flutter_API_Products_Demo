@@ -43,6 +43,7 @@ module.exports = {
         .returning(['id', 'name', 'email', 'created_at', 'updated_at']);
       return user;
     } catch (error) {
+      console.error("Database error:", error);
       throw new Error(`Error creating user: ${error.message}`);
     }
   },

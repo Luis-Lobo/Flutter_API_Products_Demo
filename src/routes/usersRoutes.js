@@ -1,17 +1,18 @@
-const userController = require('../controllers/userController');
+const checkRole = require('../middlewares/checkRole');
 
 module.exports = (app) => {
+    const userController = app.controllers.userController;
 
-    if (!userController) {
-        throw new Error('Usuários não foram carregados pelo Consign!');
-    }
+    app.post('/apiDemo/auth/signup', userController.createUser);
 
     app.route('/apiDemo/users')
-        .get(userController.listUsers)
-        .post(userController.createUser);
+        .all(app.config.passport.authenticate())
+        .get(checkRole(['admin']), userController.listUsers)
+        .post(checkRole(['admin']), userController.createUser);
 
     app.route('/apiDemo/user/:id')
+        .all(app.config.passport.authenticate())
         .get(userController.getUser)
         .put(userController.updateUser)
-        .delete(userController.deleteUser);
+        .delete(checkRole(['admin']), userController.deleteUser);
 };

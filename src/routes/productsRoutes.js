@@ -1,17 +1,16 @@
-const productController = require('../controllers/productController');
+const checkRole = require('../middlewares/checkRole');
 
 module.exports = (app) => {
-
-  if (!productController) {
-    throw new Error('ProductController não foi carregado pelo Consign!');
-  } 
+  const productController = app.controllers.productController;
 
   app.route('/apiDemo/products')
+    .all(app.config.passport.authenticate())
     .get(productController.listProducts)
-    .post(productController.createProduct);
+    .post(checkRole(['admin', 'manager']), productController.createProduct);
 
   app.route('/apiDemo/products/:id')
+    .all(app.config.passport.authenticate())
     .get(productController.getProduct)
-    .put(productController.updateProduct)
-    .delete(productController.deleteProduct);
+    .put(checkRole(['admin', 'manager']), productController.updateProduct)
+    .delete(checkRole(['admin']), productController.deleteProduct);
 };

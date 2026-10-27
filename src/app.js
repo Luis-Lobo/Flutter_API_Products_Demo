@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const bodyParser = require('body-parser');
 const consign = require('consign');
@@ -14,14 +16,14 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 consign({ cwd: 'src' })
   .include('middlewares')
+  .then('./config/passport.js')
   .then('services')
   .then('controllers')
   .then('routes')
-  .then('./config/passport.js')
   .into(app);
 
   app.get('/', (req, res) => {
-    app.log.debug('passei aqui');
+    console.debug('passei aqui');
     res.status(200).send();
   });
   
@@ -32,8 +34,7 @@ consign({ cwd: 'src' })
     else if (name === 'RecursoIndevidoError') res.status(403).json({ error: message });
     else {
       const id = uuidv4();
-      // console.log(message);
-      app.log.error({ id, name, message, stack });
+      console.error({ id, name, message, stack });
       res.status(500).json({ id, error: 'Falha interna' });
     }
     next(err);

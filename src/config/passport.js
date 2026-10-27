@@ -1,27 +1,22 @@
-const passport = require('passport')
-const passportJwt = require('passport-jwt')
-
-const secret = 'Segredo!';
-
-const { Strategy, ExtractJwt } = passportJwt;
+const passport = require('passport');
+const { Strategy, ExtractJwt } = require('passport-jwt');
 
 module.exports = (app) => {
     const params = {
-        secretOrKey: secret,
+        secretOrKey: process.env.JWT_ACCESS_SECRET,
         jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
     };
 
     const strategy = new Strategy(params, (payload, done) => {
-        app.services.userService.findUser({id: payload.id})
-            .then((user) => {
-                if(user) done(null, {...payload});
-                else done(null, false);
-            }).catch(err => done(err, false))
+        if (payload) {
+            return done(null, { ...payload }); 
+        }
+        return done(null, false);
     });
 
     passport.use(strategy);
 
     return {
-        authenticate: () => passport.authenticate('jwt', {session: false})
+        authenticate: () => passport.authenticate('jwt', { session: false })
     };
-}
+};
