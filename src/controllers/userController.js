@@ -10,9 +10,16 @@ module.exports = {
         }
     },
 
-    async getUser(req, res) {
+   async getUser(req, res) {
         try {
-            const user = await userService.getUserById(req.params.id);
+            const idRequested = req.params.id;
+            const userRequesting = req.user; 
+
+            if (userRequesting.role !== 'admin' && String(userRequesting.id) !== String(idRequested)) {
+                return res.status(403).json({ error: 'Access denied. You can see only your profile.' });
+            }
+
+            const user = await userService.getUserById(idRequested);
             res.json(user);
         } catch (error) {
             res.status(404).json({ error: error.message });

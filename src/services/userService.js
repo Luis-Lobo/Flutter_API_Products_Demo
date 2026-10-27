@@ -20,7 +20,7 @@ class UserService {
         return user;
     }
 
-    async getUserByEmail(email) {
+    async getUserByEmail({ email }) {
         const user = await User.findByEmail(email);
         if (!user) {
             throw new ValidationError('User not found');
