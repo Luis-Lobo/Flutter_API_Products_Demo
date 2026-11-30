@@ -3,41 +3,35 @@ require('dotenv').config();
 const express = require('express');
 const bodyParser = require('body-parser');
 const consign = require('consign');
-const knex = require('knex');
-const { v4: uuidv4 } = require('uuid');
-
-const knexfile = require('../knexfile');
+const validateIdParam = require('./middlewares/validateIdParam');
+const notFoundHandler = require('./middlewares/notFoundHandler');
+const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
+app.use((req, res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
+
+app.param('id', validateIdParam);
+
 
 consign({ cwd: 'src' })
-  .include('middlewares')
-  .then('./config/passport.js')
+  .include('./config/passport.js')
   .then('services')
   .then('controllers')
   .then('routes')
   .into(app);
 
-  app.get('/', (req, res) => {
-    console.debug('passei aqui');
-    res.status(200).send();
-  });
-  
-  app.use((err, req, res, next) => {
-    const { name, message, stack } = err;
-    if (name === 'ValidationError') res.status(400).json({ error: message });
-    
-    else if (name === 'RecursoIndevidoError') res.status(403).json({ error: message });
-    else {
-      const id = uuidv4();
-      console.error({ id, name, message, stack });
-      res.status(500).json({ id, error: 'Falha interna' });
-    }
-    next(err);
-  });
+app.get('/', (req, res) => {
+  res.status(200).send();
+});
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 module.exports = app;

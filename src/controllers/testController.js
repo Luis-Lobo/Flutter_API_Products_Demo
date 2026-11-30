@@ -1,20 +1,20 @@
 const db = require('../config/database');
+const AppError = require('../errors/AppError');
 
 module.exports = {
-  async testConnection(req, res) {
+  async testConnection(req, res, next) {
     try {
       const result = await db.raw('SELECT 1+1 AS result');
-      res.json({ 
-        success: true, 
+      res.json({
+        success: true,
         message: 'Database connection successful',
-        data: result.rows 
+        data: result.rows,
       });
     } catch (error) {
-      res.status(500).json({ 
-        success: false, 
-        message: 'Database connection failed',
-        error: error.message 
-      });
+      const appError = new AppError('Database connection failed.', 503);
+      appError.cause = error;
+      console.error('[test-db] Database connection failed:', error);
+      next(appError);
     }
   },
 };

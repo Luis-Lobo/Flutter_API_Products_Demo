@@ -69,7 +69,7 @@ describe('Products API', () => {
   })
   .then((res) => {
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Name and price are required');
+    expect(res.body.detail).toBe('Name and price are required.');
   }));
 
   test('Should not insert a product with an already existing name', () => request(app).post('/apiDemo/products')
@@ -87,7 +87,7 @@ describe('Products API', () => {
   })
   .then((res) => {
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('A product with this name already exists.');
+    expect(res.body.detail).toBe('A product with this name already exists.');
   }));
 
   test('PUT /apiDemo/products/:id - should update a product', async () => {
@@ -150,7 +150,7 @@ test('Should insert a product successfully', () => request(app).post('/apiDemo/p
   })
   .then((res) => {
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Must insert name.');
+    expect(res.body.detail).toBe('Must insert name.');
   }));
 
   test('Should not insert a product with an already existing name', () => request(app).post('/products')
@@ -168,6 +168,6 @@ test('Should insert a product successfully', () => request(app).post('/apiDemo/p
   })
   .then((res) => {
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('A product with this name already exists.');
+    expect(res.body.detail).toBe('A product with this name already exists.');
   })); */
  

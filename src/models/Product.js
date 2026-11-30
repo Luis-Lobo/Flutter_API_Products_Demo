@@ -5,7 +5,7 @@ module.exports = {
     try {
       return await db('products').select('*');
     } catch (error) {
-      throw new Error(`Error finding products: ${error.message}`);
+      throw new Error(`Error finding products: ${error.message}`, { cause: error });
     }
   },
 
@@ -13,7 +13,7 @@ module.exports = {
     try {
       return await db('products').where({ id }).first();
     } catch (error) {
-      throw new Error(`Error finding product by ID: ${error.message}`);
+      throw new Error(`Error finding product by ID: ${error.message}`, { cause: error });
     }
   },
 
@@ -24,7 +24,7 @@ module.exports = {
         .returning('*');
       return product;
     } catch (error) {
-      throw new Error(`Error creating product: ${error.message}`);
+      throw new Error(`Error creating product: ${error.message}`, { cause: error });
     }
   },
 
@@ -37,7 +37,7 @@ module.exports = {
         .returning('*');
       return product;
     } catch (error) {
-      throw new Error(`Error updating product: ${error.message}`);
+      throw new Error(`Error updating product: ${error.message}`, { cause: error });
     }
   },
 
@@ -45,7 +45,7 @@ module.exports = {
     try {
       return await db('products').where({ id }).del();
     } catch (error) {
-      throw new Error(`Error deleting product: ${error.message}`);
+      throw new Error(`Error deleting product: ${error.message}`, { cause: error });
     }
   },
 };
