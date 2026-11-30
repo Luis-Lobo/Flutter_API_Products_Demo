@@ -52,7 +52,7 @@ test('You should not create a user without a name.', () => {
     .set('authorization', `bearer ${user.token}`)
     .then((res) => {
       expect(res.status).toBe(400);
-      expect(res.body.error).toBe('Name is a mandatory attribute.');
+      expect(res.body.detail).toBe('Name is a mandatory attribute.');
     });
 });
 
@@ -61,7 +61,7 @@ test('You should not create a user without an email.', async () => {
     .send({ name: 'Walter Mitty', password: '123456' })
     .set('authorization', `bearer ${user.token}`);
   expect(result.status).toBe(400);
-  expect(result.body.error).toBe('Email is a mandatory attribute.');
+  expect(result.body.detail).toBe('Email is a mandatory attribute.');
 });
 
 test('You should not create a user without a password.', (done) => {
@@ -70,7 +70,7 @@ test('You should not create a user without a password.', (done) => {
     .set('authorization', `bearer ${user.token}`)
     .then((res) => {
       expect(res.status).toBe(400);
-      expect(res.body.error).toBe('Password is a mandatory attribute.');
+      expect(res.body.detail).toBe('Password is a mandatory attribute.');
       done();
     })
     .catch(err => done.fail(err));
@@ -81,7 +81,7 @@ test('You should not create a user with existing email.', () => {
     .send({ name: 'Walter Mitty', email, password: '123456' })
     .set('authorization', `bearer ${user.token}`)
     .then((res) => {
-      expect(res.status).toBe(400);
-      expect(res.body.error).toBe('There is already a user with that email.');
+      expect(res.status).toBe(409);
+      expect(res.body.detail).toBe('There is already a user with that email.');
     });
 });

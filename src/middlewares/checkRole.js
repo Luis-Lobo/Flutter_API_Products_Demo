@@ -1,13 +1,13 @@
-module.exports = (allowedRoles) => {
-    return (req, res, next) => {
-        if (!req.user || !req.user.role) {
-            return res.status(401).json({ error: 'User not authenticated or invalid token.' });
-        }
+const AppError = require('../errors/AppError');
 
-        if (!allowedRoles.includes(req.user.role)) {
-            return res.status(403).json({ error: 'Access denied. Insufficient privilege level.' });
-        }
+module.exports = (allowedRoles) => (req, res, next) => {
+  if (!req.user || !req.user.role) {
+    return next(new AppError('User not authenticated or invalid token.', 401));
+  }
 
-        next();
-    };
+  if (!allowedRoles.includes(req.user.role)) {
+    return next(new AppError('Access denied. Insufficient privilege level.', 403));
+  }
+
+  return next();
 };

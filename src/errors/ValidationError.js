@@ -1,4 +1,9 @@
-module.exports = function ValidationError(message) {
-    this.name = 'ValidationError';
-    this.message = message;
-};
+const AppError = require('./AppError');
+
+class ValidationError extends AppError {
+  constructor(message, options) {
+    super(message, 400, options);
+  }
+}
+
+module.exports = ValidationError;

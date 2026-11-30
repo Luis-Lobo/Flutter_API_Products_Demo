@@ -1,5 +1,6 @@
 /* eslint-disable class-methods-use-this */
 const Product = require('../models/Product');
+const AppError = require('../errors/AppError');
 
 class ProductService {
   async getAllProducts() {
@@ -9,14 +10,14 @@ class ProductService {
   async getProductById(id) {
     const product = await Product.findById(id);
     if (!product) {
-      throw new Error('Product not found');
+      throw new AppError('Product not found.', 404);
     }
     return product;
   }
 
   async createProduct(productData) {
     if (!productData.name || !productData.price) {
-      throw new Error('Name and price are required');
+      throw new AppError('Name and price are required.', 400);
     }
     return Product.create(productData);
   }

@@ -5,7 +5,7 @@ module.exports = {
     try {
       return await db('users').select(['id', 'name', 'email', 'created_at', 'updated_at']);
     } catch (error) {
-      throw new Error(`Error finding users: ${error.message}`);
+      throw new Error(`Error finding users: ${error.message}`, { cause: error });
     }
   },
 
@@ -16,7 +16,7 @@ module.exports = {
         .select(['id', 'name', 'email', 'created_at', 'updated_at'])
         .first();
     } catch (error) {
-      throw new Error(`Error finding user by ID: ${error.message}`);
+      throw new Error(`Error finding user by ID: ${error.message}`, { cause: error });
     }
   },
 
@@ -24,7 +24,7 @@ module.exports = {
     try {
       return await db('users').where({ email }).first();
     } catch (error) {
-      throw new Error(`Error finding user by email: ${error.message}`);
+      throw new Error(`Error finding user by email: ${error.message}`, { cause: error });
     }
   },
 
@@ -32,7 +32,7 @@ module.exports = {
     try {
       return await db('users').where(filter).first();
     } catch (error) {
-      throw new Error(`Error finding user: ${error.message}`);
+      throw new Error(`Error finding user: ${error.message}`, { cause: error });
     }
   },
 
@@ -44,7 +44,7 @@ module.exports = {
       return user;
     } catch (error) {
       console.error("Database error:", error);
-      throw new Error(`Error creating user: ${error.message}`);
+      throw new Error(`Error creating user: ${error.message}`, { cause: error });
     }
   },
 
@@ -57,7 +57,7 @@ module.exports = {
         .returning(['id', 'name', 'email', 'created_at', 'updated_at']);
       return user;
     } catch (error) {
-      throw new Error(`Error updating user: ${error.message}`);
+      throw new Error(`Error updating user: ${error.message}`, { cause: error });
     }
   },
 
@@ -65,7 +65,7 @@ module.exports = {
     try {
       return await db('users').where({ id }).del();
     } catch (error) {
-      throw new Error(`Error deleting user: ${error.message}`);
+      throw new Error(`Error deleting user: ${error.message}`, { cause: error });
     }
   },
 };

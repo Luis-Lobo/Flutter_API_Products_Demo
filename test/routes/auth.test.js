@@ -38,7 +38,7 @@ test('User can not be authenticated with wrong password', () => {
         .send({ email, password: 54321 })
         .then((res) => {
             expect(res.status).toBe(400);
-            expect(res.body.error).toBe('Invalid user or password.');
+            expect(res.body.detail).toBe('Invalid user or password.');
         });
     });
 });
@@ -48,7 +48,7 @@ test('User can not be authenticated with wrong password', () => {
         .send({ email: 'noExist@email.com', password: 54321 })
         .then((res) => {
             expect(res.status).toBe(400);
-            expect(res.body.error).toBe('Invalid user or password');
+            expect(res.body.detail).toBe('Invalid user or password');
         });
 });
 
@@ -57,6 +57,6 @@ test('It must not access a route without token', () => {
     return request(app).get('/users')
         .then((res) => {
             expect(res.status).toBe(401);
-            expect(res.body.error).toBe('Invalid user or password');
+            expect(res.body.detail).toBe('Invalid user or password');
         });
 }); 
