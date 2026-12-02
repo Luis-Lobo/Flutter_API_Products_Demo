@@ -3,7 +3,7 @@ module.exports = {
     client: 'postgresql',
     connection: {
       host: 'localhost',
-      port: 5430,
+      port: 5432,
       database: 'postgres',
       user: 'postgres',
       password: 'secret',
