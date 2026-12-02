@@ -10,3 +10,9 @@ To execute the project
 ```
 npm start
 ```
+
+To execute migrations
+
+```
+npx knex migrate:latest
+```

@@ -1,5 +1,18 @@
 require('dotenv').config();
 
+const requiredEnv = [
+  'JWT_ACCESS_SECRET',
+  'JWT_REFRESH_SECRET',
+  'ACCESS_TOKEN_EXPIRES_IN',
+  'REFRESH_TOKEN_EXPIRES_IN_DAYS',
+];
+const missingEnv = requiredEnv.filter((name) => !process.env[name]);
+if (missingEnv.length) {
+  throw new Error(
+    `Missing environment variables: ${missingEnv.join(', ')}. Copy .env.example to .env and fill in the values.`,
+  );
+}
+
 const express = require('express');
 const bodyParser = require('body-parser');
 const consign = require('consign');
